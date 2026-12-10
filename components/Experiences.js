@@ -34,13 +34,14 @@ export default function Experiences() {
         <p data-reveal>An infinity pool, a yoga shala, a spa and a restaurant, every one of them facing the rice terraces.</p>
       </div>
 
-      <div className="wrap xp__panels" onMouseLeave={cancel}>
+      <div className="wrap xp__panels" onMouseLeave={cancel} data-img-group>
         {EXPERIENCES.map((x, i) => {
           const isOpen = i === open;
           return (
             <article
               key={x.id}
               className={`xp-panel ${isOpen ? 'is-open' : ''}`}
+              data-img-reveal
               onMouseEnter={() => hoverOpen(i)}
             >
               <div className="xp-panel__img" aria-hidden={!isOpen}>

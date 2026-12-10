@@ -84,10 +84,10 @@ export default function Gallery() {
               </button>
             ))}
           </div>
-          <ul id="gallery-tiles" role="tabpanel" className={`tiles ${tab === 'reels' ? 'tiles--reels' : ''}`} ref={grid}>
+          <ul id="gallery-tiles" role="tabpanel" className={`tiles ${tab === 'reels' ? 'tiles--reels' : ''}`} ref={grid} data-img-group>
             {items.map((key, i) => (
               <li key={`${tab}-${key}`}>
-                <button type="button" className="tile frame" onClick={() => setLb(i)} aria-label={`Open ${ALT[key] || 'photo'}`}>
+                <button type="button" className="tile frame" data-img-reveal onClick={() => setLb(i)} aria-label={`Open ${ALT[key] || 'photo'}`}>
                   <Pic k={key} alt="" sizes="(min-width:1024px) 18vw, 50vw" />
                   {isReel(key) && (
                     <span className="tile__play" aria-hidden="true"><Icon name="play" size={22} /></span>

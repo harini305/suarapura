@@ -111,7 +111,7 @@ export default function Offers() {
               </>
             )}
           </div>
-          <div className="offers__photo petal">
+          <div className="offers__photo petal" data-img-reveal>
             <PetalOutline />
             <div className="petal__clip">
               {(season ? [season] : []).map((s) => (
@@ -135,6 +135,7 @@ export default function Offers() {
           </div>
           <div
             className="reviews__track"
+            data-reveal-group
             ref={track}
             tabIndex={0}
             role="region"
@@ -145,7 +146,7 @@ export default function Offers() {
             onPointerCancel={onUp}
           >
             {REVIEWS.map((r) => (
-              <article className="review" key={r.name + r.date}>
+              <article className="review" key={r.name + r.date} data-reveal>
                 <div className="review__top">
                   <span className="review__score" aria-label={`Score ${r.score} out of 10`}>{r.score}</span>
                   <span className="review__src">{r.src}, {r.date}</span>

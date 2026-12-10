@@ -2,9 +2,14 @@
 import { useEffect } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { SplitText } from 'gsap/SplitText';
 import { useGSAP } from '@gsap/react';
 
-gsap.registerPlugin(ScrollTrigger, useGSAP);
+gsap.registerPlugin(ScrollTrigger, SplitText, useGSAP);
+
+const TEXT = new Set(['H1', 'H2', 'P']);
+const SHUT = 'inset(100% 0% 0% 0%)';
+const OPEN = 'inset(0% 0% 0% 0%)';
 
 /*
   Global motion system.
@@ -37,15 +42,69 @@ export default function Motion() {
           return;
         }
         root.classList.add('motion-on');
+        let alive = true;
+        const splits = [];
 
-        // Reveals: single elements and staggered groups.
+        // Headings and paragraphs: lines rise out of a mask (split after the fonts load so
+        // the line breaks are final). The split is reverted afterwards, so nothing stays clipped.
+        const textEls = [];
         gsap.utils.toArray('[data-reveal]').forEach((el) => {
           if (el.closest('[data-reveal-group]')) return;
+          const delay = parseFloat(el.dataset.delay) || 0;
+          if (TEXT.has(el.tagName)) { textEls.push(el); return; }
           gsap.to(el, {
-            opacity: 1, y: 0, duration: 0.7, ease: 'power3.out',
+            opacity: 1, y: 0, duration: 0.8, ease: 'power3.out', delay,
             scrollTrigger: { trigger: el, start: 'top 98%', once: true },
           });
         });
+        document.fonts.ready.then(() => {
+          if (!alive) return;
+          textEls.forEach((el) => {
+            const delay = parseFloat(el.dataset.delay) || 0;
+            const big = el.tagName !== 'P';
+            gsap.set(el, { opacity: 1, y: 0 });
+            const split = SplitText.create(el, { type: 'lines', mask: 'lines', linesClass: 'split-line' });
+            splits.push(split);
+            gsap.from(split.lines, {
+              yPercent: 110,
+              duration: big ? 1.1 : 0.9,
+              ease: 'power4.out',
+              stagger: big ? 0.1 : 0.07,
+              delay,
+              scrollTrigger: { trigger: el, start: 'top 98%', once: true },
+              onComplete: () => split.revert(),
+            });
+          });
+        });
+
+        // Images: a bottom-up wipe while the photo settles from a slight zoom.
+        const wipe = (el, delay = 0) => {
+          const img = el.querySelector(':scope img, :scope iframe');
+          const tl = gsap.timeline({ paused: true, delay });
+          tl.fromTo(el, { clipPath: SHUT }, {
+            clipPath: OPEN, duration: 1.2, ease: 'power3.inOut', clearProps: 'clipPath',
+          }, 0);
+          if (img && img.tagName === 'IMG') {
+            tl.fromTo(img, { scale: 1.18, transition: 'none' }, {
+              scale: 1, duration: 1.6, ease: 'power2.out', clearProps: 'transform,transition',
+            }, 0);
+          }
+          gsap.set(el, { clipPath: SHUT });
+          return tl;
+        };
+        gsap.utils.toArray('[data-img-group]').forEach((g) => {
+          const items = gsap.utils.toArray(g.querySelectorAll('[data-img-reveal]'));
+          const tls = items.map((el, i) => wipe(el, i * 0.09));
+          ScrollTrigger.create({ trigger: g, start: 'top 94%', once: true, onEnter: () => tls.forEach((t) => t.play()) });
+        });
+        gsap.utils.toArray('[data-img-reveal]').forEach((el) => {
+          if (el.closest('[data-img-group]')) return;
+          const tl = wipe(el);
+          ScrollTrigger.create({ trigger: el, start: 'top 94%', once: true, onEnter: () => tl.play() });
+        });
+
+        // Hero photo settles in once on load (scale only, so the image is never hidden).
+        gsap.from('.hero__media', { scale: 1.08, duration: 1.8, ease: 'power2.out', clearProps: 'transform' });
         gsap.utils.toArray('[data-reveal-group]').forEach((g) => {
           const items = g.querySelectorAll('[data-reveal]');
           gsap.to(items, {
@@ -89,15 +148,21 @@ export default function Motion() {
         });
 
         // Failsafe: nothing in view may stay hidden.
-        const t = setTimeout(() => {
+        const inView = (el) => { const r = el.getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0; };
+        const check = () => {
           document.querySelectorAll('[data-reveal]').forEach((el) => {
-            const r = el.getBoundingClientRect();
-            if (r.top < innerHeight && r.bottom > 0 && getComputedStyle(el).opacity === '0') {
-              gsap.to(el, { opacity: 1, y: 0, duration: 0.4 });
-            }
+            if (inView(el) && getComputedStyle(el).opacity === '0') gsap.to(el, { opacity: 1, y: 0, duration: 0.4 });
           });
-        }, 2000);
-        return () => clearTimeout(t);
+          document.querySelectorAll('[data-img-reveal]').forEach((el) => {
+            if (inView(el) && el.style.clipPath === SHUT) gsap.to(el, { clipPath: OPEN, duration: 0.5, clearProps: 'clipPath' });
+          });
+        };
+        const t = setTimeout(check, 2500);
+        return () => {
+          alive = false;
+          clearTimeout(t);
+          splits.forEach((sp) => sp.revert());
+        };
       }
     );
 

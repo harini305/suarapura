@@ -60,7 +60,7 @@ export default function Stay() {
             <li data-reveal><Icon name="phone" /><span><a href={CONTACT.phoneHref}>{CONTACT.phone}</a>, phone and WhatsApp</span></li>
             <li data-reveal><Icon name="clock" /><span>{CONTACT.hours}</span></li>
           </ul>
-          <div className="stay__map frame">
+          <div className="stay__map frame" data-img-reveal>
             <iframe
               title="Map to Suarapura Resort & Spa in Sebatu"
               src={CONTACT.mapSrc}
@@ -70,7 +70,7 @@ export default function Stay() {
           </div>
         </div>
 
-        <form className="stay__form" ref={formRef} onSubmit={submit} noValidate>
+        <form className="stay__form" data-reveal ref={formRef} onSubmit={submit} noValidate>
           <div className="field-row">
             <label className={`field${hl('name')}`}>
               <span>Name *</span>

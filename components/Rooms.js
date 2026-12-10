@@ -116,7 +116,7 @@ export default function Rooms() {
           </div>
         </Shoji>
 
-        <div className="room-card" ref={card}>
+        <div className="room-card" ref={card} data-reveal>
           <div className="room-card__top">
             <h3 data-swap>{room.name}</h3>
             <p className="room-card__view" data-swap>{room.view}</p>
@@ -134,12 +134,13 @@ export default function Rooms() {
             ))}
           </p>
           <p className="room-card__amen" data-swap>{AMENITIES}</p>
-          <div className="thumbs" role="group" aria-label={`${room.name} photos`}>
+          <div className="thumbs" data-img-group role="group" aria-label={`${room.name} photos`}>
             {room.images.map((im, n) => (
               <button
                 key={im.key}
                 type="button"
                 className={`thumb ${n === ii ? 'is-active' : ''}`}
+                data-img-reveal
                 aria-label={`Show photo ${n + 1} of ${room.images.length}: ${im.alt}`}
                 aria-pressed={n === ii}
                 onClick={() => pickImg(n)}

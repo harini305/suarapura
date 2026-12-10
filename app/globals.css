@@ -171,6 +171,8 @@ main > section + section { margin-top: var(--section-gap); }
 /* Reveal (motion system). Only hidden when JS motion is running. */
 .motion-on [data-reveal] { opacity: 0; transform: translateY(16px); }
 .motion-done [data-reveal] { opacity: 1 !important; transform: none !important; }
+/* SplitText line masks: room for descenders while lines rise (reverted after). */
+.split-line-mask { padding-bottom: 0.16em; margin-bottom: -0.16em; }
 
 @media (prefers-reduced-motion: reduce) {
   .motion-on [data-reveal] { opacity: 1; transform: none; }

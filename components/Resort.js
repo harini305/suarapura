@@ -2,7 +2,6 @@ import Pic from './Pic';
 import Shoji from './Shoji';
 import { Icon } from './Icons';
 import { RESORT } from '@/data/site';
-import { PetalOutline } from './PetalOutline';
 
 const POLICY_ICONS = ['lotus', 'pin', 'check'];
 
@@ -48,16 +47,14 @@ export default function Resort() {
 
         <div className="resort__collage">
           <div className="petal petal--lg" data-drift="14">
-            <PetalOutline />
             <Shoji className="petal__clip">
               <Pic k="resort-cliff" alt="Suarapura's cliff-side buildings with vermilion railings above the rice terraces" sizes="(min-width:1024px) 30vw, 70vw" />
             </Shoji>
           </div>
-          <div className="collage-rect frame" data-drift="-10">
+          <div className="collage-rect" data-drift="-10" data-img-reveal>
             <Pic k="resort-balcony" alt="Veranda table looking over the jungle" sizes="(min-width:1024px) 24vw, 50vw" />
           </div>
-          <div className="petal petal--sm" data-drift="22">
-            <PetalOutline />
+          <div className="petal petal--sm" data-drift="22" data-img-reveal>
             <div className="petal__clip">
               <Pic k="resort-sunset" alt="Sunset over the rice terraces from a veranda" sizes="(min-width:1024px) 18vw, 40vw" />
             </div>

@@ -19,9 +19,6 @@ export default function Hero() {
       const zooms = gsap.utils.toArray('.hero__zoom');
       const mm = gsap.matchMedia();
       mm.add('(prefers-reduced-motion: no-preference)', () => {
-        // Intro: heading lines and actions rise in once (first visit, delight tier).
-        gsap.from('.hero__intro > *', { y: 24, opacity: 0, duration: 0.9, ease: 'power3.out', stagger: 0.09, delay: 0.15 });
-        gsap.from('.booking', { y: 20, opacity: 0, duration: 0.8, ease: 'power3.out', delay: 0.5 });
 
         // Ken Burns: one zoom wrapper per frame, opacity-only crossfade, sine ease.
         // Chained (never rewinds), so a loop can't flash or snap.
@@ -82,9 +79,9 @@ export default function Hero() {
 
       <div className="wrap hero__content">
         <div className="hero__intro">
-          <h1>{HERO.title}</h1>
-          <p>{HERO.lead}</p>
-          <div className="hero__actions">
+          <h1 data-reveal data-delay="0.15">{HERO.title}</h1>
+          <p data-reveal data-delay="0.45">{HERO.lead}</p>
+          <div className="hero__actions" data-reveal data-delay="0.7">
             <button type="button" className="btn btn-primary" onClick={() => enquire({ topic: 'Stay' })}>
               Book your stay <span className="arrow" aria-hidden="true">→</span>
             </button>
@@ -92,7 +89,7 @@ export default function Hero() {
           </div>
         </div>
 
-        <form className="booking" onSubmit={submit} aria-label="Check availability">
+        <form className="booking" onSubmit={submit} aria-label="Check availability" data-reveal data-delay="0.85">
           <label className="booking__field">
             <span>Check-in</span>
             <input type="date" min={today()} value={form.checkin} onChange={set('checkin')} />
