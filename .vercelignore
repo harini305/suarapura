@@ -3,3 +3,5 @@ shots
 design-backups
 scripts
 *.md
+.env*
+.vercel
