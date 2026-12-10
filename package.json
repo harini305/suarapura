@@ -1,0 +1,29 @@
+{
+  "name": "suarapura",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Suarapura Resort & Spa, Sebatu Bali: single-page rebuild (Next.js App Router + GSAP)",
+  "scripts": {
+    "dev": "next dev -p 3217",
+    "build": "next build",
+    "start": "next start -p 3217",
+    "assets": "node scripts/optimize-assets.mjs"
+  },
+  "engines": {
+    "node": ">=20.9.0"
+  },
+  "dependencies": {
+    "@gsap/react": "^2.1.2",
+    "gsap": "^3.15.1",
+    "next": "^16.5.1",
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0"
+  },
+  "devDependencies": {
+    "@fontsource/marcellus": "^5.2.0",
+    "@fontsource/mulish": "^5.2.0",
+    "ffmpeg-static": "^5.3.0",
+    "potrace": "^2.1.8",
+    "sharp": "^0.35.6"
+  }
+}

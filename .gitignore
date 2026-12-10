@@ -1,0 +1,8 @@
+node_modules/
+.next/
+out/
+.vercel
+*.log
+.env*
+# originals stay local (large); web copies live in public/
+docs/source-audit/original-assets/
