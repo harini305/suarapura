@@ -1,5 +1,5 @@
 'use client';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
 import Pic from './Pic';
@@ -12,6 +12,16 @@ export default function Hero() {
   const root = useRef(null);
   const [form, setForm] = useState({ checkin: '', checkout: '', adults: '2', promo: '' });
   const [err, setErr] = useState('');
+  // Only the first slide loads with the page; the rest follow once the page has loaded
+  // (the first crossfade is 7s in), so a quick visit costs one hero request, not four.
+  const [more, setMore] = useState(false);
+  useEffect(() => {
+    let t;
+    const go = () => { t = setTimeout(() => setMore(true), 600); };
+    if (document.readyState === 'complete') go();
+    else window.addEventListener('load', go, { once: true });
+    return () => { clearTimeout(t); window.removeEventListener('load', go); };
+  }, []);
 
   useGSAP(
     () => {
@@ -70,7 +80,7 @@ export default function Hero() {
         {HERO.frames.map((f, i) => (
           <div className="hero__frame" key={f.key} style={{ opacity: i === 0 ? 1 : 0 }}>
             <div className="hero__zoom">
-              <Pic k={f.key} alt={i === 0 ? f.alt : ''} sizes="100vw" eager={i === 0} />
+              {(i === 0 || more) && <Pic k={f.key} alt={i === 0 ? f.alt : ''} sizes="100vw" eager={i === 0} />}
             </div>
           </div>
         ))}

@@ -1,3 +1,4 @@
+// One-off (logo already traced into public/brand/): run `npm i -D --no-save potrace` first.
 // Traces the original low-res logo lockup into an SVG (shape-faithful, single colour).
 import sharp from 'sharp';
 import potrace from 'potrace';

@@ -28,9 +28,6 @@ export const viewport = { themeColor: '#2A1E16' };
 export default function RootLayout({ children }) {
   return (
     <html lang="en" className={`${marcellus.variable} ${mulish.variable}`}>
-      <head>
-        <link rel="preload" as="image" href="/img/hero-pool.webp" fetchPriority="high" />
-      </head>
       <body>{children}</body>
     </html>
   );

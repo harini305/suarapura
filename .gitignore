@@ -4,5 +4,9 @@ out/
 .vercel
 *.log
 .env*
-# originals stay local (large); web copies live in public/
-docs/source-audit/original-assets/
+
+# Local-only working material (audit, plan, originals, test captures, backups)
+docs/
+shots/
+design-backups/
+*.png.tmp

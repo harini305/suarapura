@@ -3,11 +3,17 @@ import sharp from 'sharp';
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
-import ffmpeg from 'ffmpeg-static';
+// Reels need ffmpeg-static, which is not kept installed: run `npm i -D --no-save ffmpeg-static` first.
+const { default: ffmpeg } = await import('ffmpeg-static');
 
 const SRC = 'docs/source-audit/original-assets/images/';
 const VSRC = 'docs/source-audit/original-assets/videos/';
 const OUT = 'public/img/';
+// FORCE=1 rebuilds every output (used for the production compression pass).
+const FORCE = process.env.FORCE === '1';
+const exists = (f) => !FORCE && fs.existsSync(f);
+// Display caps: full-bleed hero 1920px, everything else 1600px (largest on-screen use is ~60vw).
+const cap = (key, w) => Math.min(w, key.startsWith('hero-') ? 1920 : 1600);
 fs.mkdirSync(OUT, { recursive: true });
 fs.mkdirSync('public/reels', { recursive: true });
 
@@ -60,9 +66,9 @@ for (const [key, [file, w]] of Object.entries(IMAGES)) {
   const outSm = OUT + key + '-sm.webp';
   const img = sharp(src).rotate();
   const meta = await img.metadata();
-  const width = Math.min(w, meta.width);
-  if (!fs.existsSync(out)) await sharp(src).rotate().resize({ width, withoutEnlargement: true }).webp({ quality: 80 }).toFile(out);
-  if (!fs.existsSync(outSm)) await sharp(src).rotate().resize({ width: Math.min(760, width) }).webp({ quality: 76 }).toFile(outSm);
+  const width = Math.min(cap(key, w), meta.width);
+  if (!exists(out)) await sharp(src).rotate().resize({ width, withoutEnlargement: true }).webp({ quality: 72, effort: 6, smartSubsample: true }).toFile(out);
+  if (!exists(outSm)) await sharp(src).rotate().resize({ width: Math.min(760, width) }).webp({ quality: 70, effort: 6, smartSubsample: true }).toFile(outSm);
   const m = await sharp(out).metadata();
   dims[key] = [m.width, m.height];
 }
@@ -73,13 +79,13 @@ const vids = fs.readdirSync(VSRC).filter((f) => f.endsWith('.mp4')).sort();
 vids.forEach((f, i) => {
   const out = `public/reels/reel-${i + 1}.mp4`;
   const poster = `public/reels/reel-${i + 1}.webp`;
-  if (!fs.existsSync(out)) {
-    execFileSync(ffmpeg, ['-y', '-loglevel', 'error', '-i', VSRC + f, '-vf', "scale='if(gt(iw,ih),-2,540)':'if(gt(iw,ih),540,-2)'", '-c:v', 'libx264', '-crf', '28', '-preset', 'slow', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '96k', '-movflags', '+faststart', out]);
+  if (!exists(out)) {
+    execFileSync(ffmpeg, ['-y', '-loglevel', 'error', '-i', VSRC + f, '-vf', "scale='if(gt(iw,ih),-2,540)':'if(gt(iw,ih),540,-2)'", '-c:v', 'libx264', '-crf', '31', '-preset', 'slow', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '64k', '-movflags', '+faststart', out]);
   }
-  if (!fs.existsSync(poster)) {
+  if (!exists(poster)) {
     const tmp = `public/reels/_p${i}.png`;
     execFileSync(ffmpeg, ['-y', '-loglevel', 'error', '-ss', '1', '-i', VSRC + f, '-frames:v', '1', tmp]);
-    sharp(tmp).resize({ width: 540 }).webp({ quality: 78 }).toFile(poster).then(() => fs.unlinkSync(tmp));
+    sharp(tmp).resize({ width: 540 }).webp({ quality: 70, effort: 6 }).toFile(poster).then(() => fs.unlinkSync(tmp));
   }
   console.log('reel', i + 1, f, (fs.statSync(out).size / 1e6).toFixed(2) + 'MB');
 });
