@@ -4,7 +4,6 @@ import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
 import Pic from './Pic';
 import { Icon } from './Icons';
-import { PetalOutline } from './PetalOutline';
 import { PROMOS, PROMO_PLANS, SCORES, REVIEWS, RATE } from '@/data/site';
 import { enquire } from './enquire';
 
@@ -112,7 +111,6 @@ export default function Offers() {
             )}
           </div>
           <div className="offers__photo petal" data-img-reveal>
-            <PetalOutline />
             <div className="petal__clip">
               {(season ? [season] : []).map((s) => (
                 <Pic key={s.image} k={s.image} alt="" sizes="20vw" />
